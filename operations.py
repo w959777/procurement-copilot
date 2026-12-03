@@ -1,8 +1,10 @@
+import hmac
 import json
+import os
 from collections import Counter
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Body, HTTPException, Query
+from fastapi import APIRouter, Body, Header, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 Name = Annotated[str, Field(min_length=1, max_length=100)]
@@ -332,6 +334,27 @@ def create_operations_router(connect, timestamp):
         with connect() as db:
             db.execute("BEGIN")
             return order_state(db, order_id)
+
+    @router.get("/support/orders/{order_id}")
+    def support_order(order_id: int, authorization: str = Header(default="")):
+        token = os.getenv("PROCUREMENT_SUPPORT_TOKEN")
+        if not token:
+            raise HTTPException(503, "客服查询未启用")
+        if not hmac.compare_digest(authorization.encode(), f"Bearer {token}".encode()):
+            raise HTTPException(403, "客服查询未授权")
+        with connect() as db:
+            db.execute("BEGIN")
+            order = order_state(db, order_id)
+        events = order["events"]
+        return {
+            "id": order_id, "title": order["title"], "closed": order["closed"],
+            "open_payable_fen": order["open_payable_fen"],
+            "paid_fen": order["paid_fen"], "net_invoiced_fen": order["invoiced_fen"],
+            "lines": [{key: line[key] for key in ("name", "quantity", "received", "invoiced")}
+                      for line in order["lines"]],
+            "updated_at": events[-1]["created_at"] if events else order["created_at"],
+            "revision": events[-1]["id"] if events else 0,
+        }
 
     @router.post("/orders/{order_id}/events", status_code=201)
     def record_event(order_id: int, event: Event):

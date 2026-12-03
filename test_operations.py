@@ -128,6 +128,20 @@ class OperationsTests(unittest.TestCase):
         self.assertEqual([line["received"] for line in saved["lines"]], [0, 0])
         self.assertEqual(saved["events"], [])
 
+    def test_support_query_requires_token_and_limits_fields(self):
+        order = self.setup_order()
+        url = f'/api/support/orders/{order["id"]}'
+        with patch.dict("os.environ", {"PROCUREMENT_SUPPORT_TOKEN": "support-test"}):
+            self.assertEqual(self.client.get(url).status_code, 403)
+            self.event("receipt", "R-1", lines=[{"line": 1, "quantity": 2}])
+            response = self.client.get(url, headers={"Authorization": "Bearer support-test"})
+        response.raise_for_status()
+        data = response.json()
+        self.assertEqual(data["lines"][0]["received"], 2)
+        self.assertGreater(data["revision"], 0)
+        for field in ("events", "supplier", "selection_reason", "buyer"):
+            self.assertNotIn(field, data)
+
     def test_concurrent_receipt_cannot_exceed_quantity(self):
         self.setup_order()
 

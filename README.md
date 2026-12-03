@@ -67,6 +67,10 @@ $env:PROCUREMENT_DB = 'demo.sqlite3'
 
 当前为本地单机演示。经办人由操作者录入，单据由演示者登记。实际上线涉及企业身份、附件、ERP 与银行对账；具体范围见交付与验收。模型接入通过模拟 HTTP 测试，真实供应商的草稿质量仍需另行验收。
 
+## 客服只读查询
+
+配置 `PROCUREMENT_SUPPORT_TOKEN` 后，受信任的客服服务可使用 Bearer 令牌请求 `GET /api/support/orders/{order_id}`。响应提供订单状态、逐行净收与净开票数量、付款汇总和台账版本。现有采购演示接口应在受控环境使用。
+
 ## 许可
 
 [MIT](LICENSE)
