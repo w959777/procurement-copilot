@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>采购到付款工作台 · 申请</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/workbench.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div><span class="brand">PR</span><strong>采购到付款工作台</strong></div>
+    <nav><a href="/" aria-current="page">申请预审</a><a href="/operations">采购执行</a><a href="/docs">API 文档 ↗</a></nav>
+  </header>
+  <main>
+    <div class="page-title"><h1>采购申请</h1><span>本地演示 · 虚构制度</span></div>
+    <div class="layout">
+      <section class="pane intake">
+        <div class="section-title"><h2>新建申请</h2></div>
+        <form id="purchase">
+          <label>演示样例
+            <select id="sample">
+              <option value="">选择样例填表</option>
+              <option value="missing">软件采购 · 缺少材料</option>
+              <option value="ready">设备采购 · 材料齐全</option>
+              <option value="urgent">紧急采购 · 负责人复核</option>
+            </select>
+          </label>
+          <label>采购标题<input name="title" required maxlength="100"></label>
+          <div class="pair">
+            <label>类别<select name="category"><option value="equipment">设备</option><option value="software">软件</option><option value="service">服务</option></select></label>
+            <label>金额（元）<input name="amount" type="number" min="1" max="100000000" required></label>
+          </div>
+          <label>采购用途<textarea name="purpose" rows="3" maxlength="1000"></textarea></label>
+          <label>报价份数<input name="quotes" type="number" min="0" max="100" value="0" required></label>
+          <fieldset>
+            <legend>申请信息</legend>
+            <label class="check"><input name="handles_data" type="checkbox">涉及客户数据</label>
+            <label class="check"><input name="data_review" type="checkbox">已完成数据评估</label>
+            <label class="check"><input name="urgent" type="checkbox">紧急采购</label>
+          </fieldset>
+          <button type="submit">提交预审</button>
+        </form>
+      </section>
+      <section class="pane detail">
+        <div class="section-title"><h2>预审与审核</h2><span id="record-id"></span></div>
+        <div id="result" aria-live="polite"><p class="empty">提交申请或打开一条历史记录。</p></div>
+        <form id="decision" hidden>
+          <h3>人工审核</h3>
+          <label>审核人<input name="reviewer" required maxlength="60"></label>
+          <label>审核备注<textarea name="note" required rows="2" maxlength="1000"></textarea></label>
+          <div class="actions">
+            <button type="submit" value="approved">确认通过</button>
+            <button type="submit" value="returned" class="secondary">退回申请</button>
+          </div>
+        </form>
+      </section>
+      <aside class="pane history">
+        <div class="section-title"><h2>最近申请</h2></div>
+        <div id="history"></div>
+        <div class="section-title policy-title"><h2>制度查询</h2><span id="policy-version"></span></div>
+        <form id="policy-search" class="actions">
+          <label class="sr-only" for="query">制度关键词</label>
+          <input id="query" placeholder="如：报价" maxlength="200">
+          <button type="submit" class="secondary">查询</button>
+        </form>
+        <div id="clauses" aria-live="polite"></div>
+      </aside>
+    </div>
+    <p id="notice" role="status"></p>
+  </main>
+</body>
+</html>

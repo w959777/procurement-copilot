@@ -1,0 +1,18 @@
+[
+  {"id":"R01 below threshold","purchase":{},"expected":["ready",[],["P01","P05"]]},
+  {"id":"R02 exactly at threshold","purchase":{"amount":10000},"expected":["needs_info",["P02"],["P01","P02","P05"]]},
+  {"id":"R03 above threshold with two quotes","purchase":{"amount":10001,"quotes":2},"expected":["ready",[],["P01","P02","P05"]]},
+  {"id":"R04 software with unreviewed customer data","purchase":{"category":"software","handles_data":true},"expected":["needs_info",["P03"],["P01","P03","P05"]]},
+  {"id":"R05 software with reviewed customer data","purchase":{"category":"software","handles_data":true,"data_review":true},"expected":["ready",[],["P01","P03","P05"]]},
+  {"id":"R06 software without customer data","purchase":{"category":"software"},"expected":["ready",[],["P01","P05"]]},
+  {"id":"R07 whitespace purpose","purchase":{"purpose":"   "},"expected":["needs_info",["P01"],["P01","P05"]]},
+  {"id":"R08 urgent with complete documents","purchase":{"urgent":true},"expected":["manual_review",[],["P01","P04","P05"]]},
+  {"id":"R09 urgent with multiple gaps","purchase":{"amount":18000,"category":"software","purpose":"","handles_data":true,"urgent":true},"expected":["needs_info",["P01","P02","P03"],["P01","P02","P03","P04","P05"]]},
+  {"id":"R10 keywords do not trigger rules","purchase":{"title":"复查紧急采购报价流程"},"expected":["ready",[],["P01","P05"]]},
+  {"id":"S01 quote search","query":"供应商报价","expected":["P02"]},
+  {"id":"S02 uppercase CRM","query":"CRM 数据","expected":["P03"]},
+  {"id":"S03 empty result","query":"咖啡风味","expected":[]},
+  {"id":"S04 deterministic tie","query":"加急 审批","expected":["P04","P05"]},
+  {"id":"S05 top three","query":"采购用途 软件数据 审核确认 紧急","expected":["P03","P05","P01"]},
+  {"id":"S06 emergency synonym","query":"应急","expected":["P04"]}
+]

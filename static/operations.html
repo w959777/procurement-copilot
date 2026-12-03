@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>采购到付款工作台 · 执行</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/operations.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div><span class="brand">PR</span><strong>采购到付款工作台</strong></div>
+    <nav><a href="/">申请预审</a><a href="/operations" aria-current="page">采购执行</a><a href="/docs">API 文档 ↗</a></nav>
+  </header>
+  <main>
+    <div class="page-title"><h1>采购执行</h1><span>本地演示 · 虚构制度</span></div>
+    <div class="operation-layout">
+      <aside class="pane operation-sidebar">
+        <div class="section-title"><h2>采购申请</h2></div>
+        <label>选择申请<select id="review-picker"></select></label>
+        <div id="review-summary" class="operation-summary"></div>
+        <div class="section-title policy-title"><h2>采购订单</h2></div>
+        <div id="order-list"></div>
+        <details class="fold">
+          <summary>供应商档案</summary>
+          <ul id="supplier-list"></ul>
+          <form id="supplier-form">
+            <label>供应商名称<input name="name" required maxlength="100"></label>
+            <label>联系信息<input name="contact" required maxlength="100"></label>
+            <button type="submit">登记供应商</button>
+          </form>
+        </details>
+      </aside>
+      <section class="pane operation-main">
+        <p id="operation-status" role="status"></p>
+        <p id="operation-empty" class="empty">从申请预审创建申请，或打开一张已下达订单。</p>
+        <section id="sourcing-panel" hidden>
+          <div class="section-title"><h2>询比价</h2><span id="sourcing-count"></span></div>
+          <div id="quote-list" class="table-wrap"></div>
+          <details id="quote-entry" class="fold">
+            <summary>登记报价</summary>
+            <form id="quote-form">
+              <div class="operation-fields">
+                <label>供应商<select name="supplier_id" required></select></label>
+                <label>报价单号<input name="reference" maxlength="100" required></label>
+                <label>总价（元）<input name="total_fen" type="number" step=".01" min=".01" max="100000000" required></label>
+                <label>交付天数<input name="lead_days" type="number" min="0" max="3650" required></label>
+              </div>
+              <label>报价备注<input name="note" maxlength="500"></label>
+              <div><button type="submit">保存报价</button></div>
+            </form>
+          </details>
+          <details id="order-entry" class="fold">
+            <summary>下达采购订单</summary>
+            <form id="order-form">
+              <div class="operation-fields">
+                <label>选中报价<select name="quote_id" required></select></label>
+                <label>采购员<input name="buyer" maxlength="100" required></label>
+              </div>
+              <label>选商理由<input name="selection_reason" maxlength="500" required></label>
+              <div id="order-lines"></div>
+              <div class="actions"><button type="button" class="secondary" id="add-order-line">添加明细行</button><button type="submit">下达订单</button></div>
+            </form>
+          </details>
+        </section>
+        <section id="order-panel" hidden>
+          <div class="section-title"><h2 id="order-heading">采购订单</h2><span id="order-status"></span></div>
+          <div id="order-summary" class="operation-summary"></div>
+          <dl id="order-metrics"></dl>
+          <h3>订单与实收明细</h3>
+          <div id="order-line-list" class="table-wrap"></div>
+          <div id="event-entry">
+            <h3>登记执行单据</h3>
+            <form id="event-form">
+              <div class="operation-fields">
+                <label>单据类型<select name="kind">
+                  <option value="receipt">收货</option><option value="return">退货</option>
+                  <option value="invoice">发票三单匹配</option><option value="credit">贷项冲销</option><option value="payment">付款</option>
+                  <option value="close">结案 / 短收结案</option>
+                </select></label>
+                <label>单据号<input name="reference" maxlength="100" required></label>
+                <label>经办人<input name="actor" maxlength="100" required></label>
+              </div>
+              <div id="event-fields"></div>
+              <label>备注<input name="note" maxlength="500"></label>
+              <div class="actions"><button type="submit">登记单据</button><span id="event-message" role="status"></span></div>
+            </form>
+          </div>
+          <h3>发票与付款余额</h3>
+          <div id="invoice-list" class="table-wrap"></div>
+          <h3>执行记录</h3>
+          <div id="events"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
